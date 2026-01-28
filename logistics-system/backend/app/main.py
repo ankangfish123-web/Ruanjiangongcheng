@@ -29,7 +29,13 @@ async def health_check():
     return {"status": "healthy"}
 
 # 注册路由
-from app.api.v1 import organizations, transfers
+from app.api.v1 import organizations, transfers, equipment, inventory, auth
+
+app.include_router(
+    auth.router,
+    prefix="/api/v1/auth",
+    tags=["authentication"]
+)
 
 app.include_router(
     organizations.router,
@@ -41,4 +47,16 @@ app.include_router(
     transfers.router,
     prefix="/api/v1/transfers",
     tags=["transfers"]
+)
+
+app.include_router(
+    equipment.router,
+    prefix="/api/v1/equipment",
+    tags=["equipment"]
+)
+
+app.include_router(
+    inventory.router,
+    prefix="/api/v1/inventory",
+    tags=["inventory"]
 )

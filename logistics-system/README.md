@@ -1,4 +1,4 @@
-# 民用装备后勤管理系统
+# 企业设备及资产后勤管理系统
 
 基于民用编制的分级装备后勤管理系统 - 《软件工程》课程项目
 
@@ -76,26 +76,78 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ## API 端点
 
+### 认证
+- `POST /api/v1/auth/register` - 用户注册
+- `POST /api/v1/auth/login` - 用户登录
+- `GET /api/v1/auth/me` - 获取当前用户
+
 ### 编制管理
-- `POST /api/v1/organizations` - 创建编制
+- `POST /api/v1/organizations` - 创建编制（管理员）
 - `GET /api/v1/organizations` - 获取编制列表
 - `GET /api/v1/organizations/{id}` - 获取编制详情
 - `GET /api/v1/organizations/{id}/children` - 获取下级编制
 - `GET /api/v1/organizations/{id}/ancestors` - 获取祖先链
+- `PATCH /api/v1/organizations/{id}` - 更新编制（管理员）
+
+### 装备目录
+- `POST /api/v1/equipment` - 创建装备（管理员）
+- `GET /api/v1/equipment` - 获取装备列表
+- `GET /api/v1/equipment/{id}` - 获取装备详情
+- `PATCH /api/v1/equipment/{id}` - 更新装备（管理员）
+- `DELETE /api/v1/equipment/{id}` - 删除装备（管理员）
+
+### 库存管理
+- `POST /api/v1/inventory/serialized` - 添加单件装备
+- `GET /api/v1/inventory/serialized` - 获取单件装备列表
+- `PATCH /api/v1/inventory/serialized/{id}/status` - 更新装备状态
+- `POST /api/v1/inventory/quantified` - 添加数量型装备
+- `GET /api/v1/inventory/quantified` - 获取数量型装备
+- `GET /api/v1/inventory/organization/{org_id}` - 获取编制库存
 
 ### 装备流转
-- `POST /api/v1/transfers/pull-request` - 创建装备申请
+- `POST /api/v1/transfers/pull-request` - 创建装备申请（拉模式）
+- `POST /api/v1/transfers/push-allocation` - 主动下发装备（推模式）
+- `POST /api/v1/transfers/recall` - 紧急召回装备
 - `POST /api/v1/transfers/{id}/approve` - 批准申请
 - `POST /api/v1/transfers/{id}/reject` - 拒绝申请
 - `POST /api/v1/transfers/{id}/dispatch` - 装备出库
 - `POST /api/v1/transfers/{id}/receive` - 确认接收
+- `GET /api/v1/transfers/{id}` - 获取流转详情
 - `GET /api/v1/transfers` - 查询流转记录
+
+## 初始化数据库
+
+首次运行需要创建数据库表和种子数据：
+
+```bash
+cd backend
+
+# 方式1：运行种子数据脚本（推荐）
+# 会创建测试组织、用户、装备和库存
+python scripts/seed_data.py
+
+# 方式2：仅运行迁移
+alembic upgrade head
+```
+
+**测试账号：**
+- 管理员: `admin` / `admin123`
+- 大队长: `brigade_leader` / `password123`
+- 中队长: `battalion_1_leader` / `password123`
 
 ## 测试
 
 ```bash
+cd backend
+
 # 运行所有测试
 pytest
+
+# 运行单元测试
+pytest tests/unit/
+
+# 运行集成测试
+pytest tests/integration/
 
 # 运行并查看覆盖率
 pytest --cov=app --cov-report=html
@@ -145,9 +197,21 @@ logistics-system/
 - [x] API 路由（Organizations, Transfers）
 - [x] 单元测试（覆盖率 70%+）
 
-### 🔄 Week 3 - 进行中
-- [ ] 推模式（主动下发 + 召回）
-- [ ] 权限控制中间件
+### ✅ Week 3 - 已完成
+- [x] Equipment CRUD API
+- [x] Inventory Management API
+- [x] User Model & Authentication
+- [x] JWT-based Login/Register
+- [x] RBAC Permission System
+- [x] Permission Checks on All Routes
+- [x] Push Allocation (上级主动下发)
+- [x] Recall Mechanism (紧急召回)
+- [x] Seed Data Script
+- [x] Integration Tests (22 tests total)
+
+### 🔄 Week 4 - 计划中
+- [ ] 审计日志系统
+- [ ] 装备生命周期追踪
 - [ ] 前端基础界面
 
 ### 📋 Week 4-5 - 计划中
@@ -156,6 +220,33 @@ logistics-system/
 - [ ] 集成测试
 - [ ] 性能优化
 - [ ] 完整文档
+
+## 认证使用
+
+系统使用JWT认证，所有API都需要认证（除了登录和注册）。
+
+### 获取Token
+
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "admin123"}'
+```
+
+返回：
+```json
+{
+  "access_token": "eyJ0eXAiOiJKV1QiLCJhbGc...",
+  "token_type": "bearer"
+}
+```
+
+### 使用Token访问API
+
+```bash
+curl -X GET http://localhost:8000/api/v1/organizations \
+  -H "Authorization: Bearer <your_token>"
+```
 
 ## 核心功能演示
 

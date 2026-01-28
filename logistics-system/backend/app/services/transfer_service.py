@@ -293,3 +293,101 @@ class TransferService:
         
         result = await db.execute(query)
         return list(result.scalars().all())
+    
+    @staticmethod
+    async def create_push_allocation(
+        db: AsyncSession,
+        from_org_id: UUID,
+        to_org_id: UUID,
+        equipment_id: UUID,
+        equipment_type: EquipmentType,
+        quantity: Decimal,
+        allocator_id: UUID,
+        reason: str
+    ) -> TransferRequest:
+        """创建推模式下发（上级主动分配装备给下级）"""
+        # 验证：to_org 必须是 from_org 的直接下级
+        is_child = await OrganizationService.is_direct_child(
+            db, from_org_id, to_org_id
+        )
+        if not is_child:
+            raise ValueError("只能向直接下级编制下发装备")
+        
+        # 验证：上级是否有足够库存
+        has_stock = await InventoryService.check_availability(
+            db, equipment_id, from_org_id, quantity, equipment_type
+        )
+        if not has_stock:
+            raise ValueError("库存不足，无法下发")
+        
+        # 创建流转请求，状态直接为 APPROVED（不需要审批）
+        transfer = TransferRequest(
+            request_type=TransferType.PUSH_ALLOCATION,
+            status=TransferStatus.APPROVED,
+            from_org_id=from_org_id,
+            to_org_id=to_org_id,
+            equipment_id=equipment_id,
+            equipment_type=equipment_type,
+            quantity=quantity,
+            reason=reason,
+            requested_by=allocator_id,
+            approved_by=allocator_id  # 下发者即批准者
+        )
+        
+        db.add(transfer)
+        await db.commit()
+        await db.refresh(transfer)
+        
+        # 立即执行出库操作
+        transfer = await TransferService.dispatch_equipment(db, transfer.id)
+        
+        return transfer
+    
+    @staticmethod
+    async def create_recall(
+        db: AsyncSession,
+        from_org_id: UUID,
+        to_org_id: UUID,
+        equipment_id: UUID,
+        equipment_type: EquipmentType,
+        quantity: Decimal,
+        issuer_id: UUID,
+        reason: str
+    ) -> TransferRequest:
+        """创建召回请求（上级召回下级的装备）"""
+        # 验证：from_org 必须是 to_org 的直接下级
+        is_child = await OrganizationService.is_direct_child(
+            db, to_org_id, from_org_id
+        )
+        if not is_child:
+            raise ValueError("只能从直接下级编制召回装备")
+        
+        # 验证：下级是否有足够库存
+        has_stock = await InventoryService.check_availability(
+            db, equipment_id, from_org_id, quantity, equipment_type
+        )
+        if not has_stock:
+            raise ValueError("下级编制库存不足，无法召回")
+        
+        # 创建召回请求，状态为 APPROVED（召回命令无需审批）
+        transfer = TransferRequest(
+            request_type=TransferType.RECALL,
+            status=TransferStatus.APPROVED,
+            from_org_id=from_org_id,
+            to_org_id=to_org_id,
+            equipment_id=equipment_id,
+            equipment_type=equipment_type,
+            quantity=quantity,
+            reason=reason,
+            requested_by=issuer_id,
+            approved_by=issuer_id  # 召回发起者即批准者
+        )
+        
+        db.add(transfer)
+        await db.commit()
+        await db.refresh(transfer)
+        
+        # 立即执行出库操作
+        transfer = await TransferService.dispatch_equipment(db, transfer.id)
+        
+        return transfer
