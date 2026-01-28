@@ -40,6 +40,7 @@ async def test_create_pull_request_success(db_session: AsyncSession):
     
     # 连向营申请装备
     request_data = TransferRequestCreate(
+        request_type=TransferType.PULL_REQUEST,
         from_org_id=battalion.id,
         to_org_id=company.id,
         equipment_id=equipment_id,
@@ -80,6 +81,7 @@ async def test_create_pull_request_not_direct_child(db_session: AsyncSession):
     
     # 小队直接向大队申请（跨级）
     request_data = TransferRequestCreate(
+        request_type=TransferType.PULL_REQUEST,
         from_org_id=battalion.id,
         to_org_id=platoon.id,
         equipment_id=equipment_id,
@@ -118,6 +120,7 @@ async def test_approve_and_dispatch_transfer(db_session: AsyncSession):
     
     # 创建申请
     request_data = TransferRequestCreate(
+        request_type=TransferType.PULL_REQUEST,
         from_org_id=battalion.id,
         to_org_id=company.id,
         equipment_id=equipment_id,
@@ -169,6 +172,7 @@ async def test_reject_request(db_session: AsyncSession):
     
     # 创建申请
     request_data = TransferRequestCreate(
+        request_type=TransferType.PULL_REQUEST,
         from_org_id=battalion.id,
         to_org_id=company.id,
         equipment_id=equipment_id,

@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 
 from app.models.user import User, Role
-from app.models.transfer import TransferRequest, RequestType
+from app.models.transfer import TransferRequest, TransferType
 
 
 class PermissionChecker:
@@ -66,7 +66,7 @@ class PermissionChecker:
             return False
         
         # 拉模式：上级批准下级的申请（from_org 是上级）
-        if transfer.request_type == RequestType.PULL_REQUEST:
+        if transfer.request_type == TransferType.PULL_REQUEST:
             return user.organization_id == transfer.from_org_id
         
         # 推模式和召回：不需要批准（直接下发）

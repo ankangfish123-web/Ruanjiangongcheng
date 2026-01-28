@@ -1,7 +1,6 @@
 from enum import Enum as PyEnum
 from typing import Optional
-from sqlalchemy import String, Integer, Enum, Boolean
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import String, Integer, Enum, Boolean, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -28,7 +27,7 @@ class EquipmentCatalog(Base, UUIDMixin, TimestampMixin):
     unit: Mapped[str] = mapped_column(String(20), nullable=False, comment="Unit of measurement e.g. piece, kg, liter")
     
     min_level: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, comment="Minimum organization level allowed to hold this")
-    specifications: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    specifications: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
     def __repr__(self):

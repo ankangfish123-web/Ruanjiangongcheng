@@ -3,8 +3,7 @@ from enum import Enum as PyEnum
 from typing import Optional
 from decimal import Decimal
 from uuid import UUID
-from sqlalchemy import String, ForeignKey, Enum, Numeric, Index, CheckConstraint, DateTime
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import String, ForeignKey, Enum, Numeric, Index, CheckConstraint, DateTime, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -30,7 +29,7 @@ class InventoryItem(Base, UUIDMixin):
     status: Mapped[ItemStatus] = mapped_column(Enum(ItemStatus), default=ItemStatus.NORMAL, nullable=False)
     
     acquired_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
-    metadata_info: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    metadata_info: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
 
     # Relationships
     equipment: Mapped["EquipmentCatalog"] = relationship("EquipmentCatalog")
