@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
-    title="军用装备后勤管理系统",
+    title="民用装备后勤管理系统",
     description="基于编制的分级装备后勤管理系统 API",
     version="1.0.0"
 )
@@ -19,7 +19,7 @@ app.add_middleware(
 @app.get("/")
 async def root():
     return {
-        "message": "军用装备后勤管理系统 API",
+        "message": "民用装备后勤管理系统 API",
         "version": "1.0.0",
         "docs": "/docs"
     }

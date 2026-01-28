@@ -71,7 +71,7 @@ erDiagram
 | `id` | UUID | PK | 主键 |
 | `name` | VARCHAR(100) | NOT NULL | 编制名称 |
 | `code` | VARCHAR(50) | UNIQUE | 编制代码（如 B01-C02） |
-| `level` | INTEGER | NOT NULL | 层级（1=营, 2=连...） |
+| `level` | INTEGER | NOT NULL | 层级（1=大队, 2=中队...） |
 | `parent_id` | UUID | FK | 父编制ID |
 | `path` | VARCHAR(255) | INDEX | 物化路径（如 /root_id/parent_id/this_id） |
 | `is_active` | BOOLEAN | DEFAULT true | 是否启用 |

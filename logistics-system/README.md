@@ -1,12 +1,12 @@
-# 军用装备后勤管理系统
+# 民用装备后勤管理系统
 
-基于军用编制的分级装备后勤管理系统 - 《软件工程》课程项目
+基于民用编制的分级装备后勤管理系统 - 《软件工程》课程项目
 
 ## 项目简介
 
 这是一个基于编制的分级装备后勤管理系统，实现了：
 
-- 🏗️ **动态编制树结构**：支持可配置的军用编制层级（营-连-排-班）
+- 🏗️ **动态编制树结构**：支持可配置的民用编制层级（大队-中队-小队-组）
 - 📦 **装备分类管理**：单件装备（序列化追踪）+ 数量型装备
 - 🔄 **混合流转模式**：下级申请（拉）+ 上级下发（推）+ 紧急召回
 - 🔐 **严格权限控制**：基于 RBAC 的角色权限管理
@@ -162,24 +162,24 @@ logistics-system/
 ### 1. 创建编制结构
 
 ```bash
-# 创建营级编制
+# 创建大队级编制
 curl -X POST http://localhost:8000/api/v1/organizations \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "第1营",
+    "name": "第1大队",
     "code": "B001",
     "level": 1,
     "parent_id": null
   }'
 
-# 创建连级编制
+# 创建中队级编制
 curl -X POST http://localhost:8000/api/v1/organizations \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "第1连",
+    "name": "第1中队",
     "code": "C001",
     "level": 2,
-    "parent_id": "<营的UUID>"
+    "parent_id": "<大队的UUID>"
   }'
 ```
 

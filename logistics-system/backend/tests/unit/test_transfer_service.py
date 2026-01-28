@@ -16,15 +16,15 @@ from app.models.transfer import TransferType, TransferStatus
 @pytest.mark.asyncio
 async def test_create_pull_request_success(db_session: AsyncSession):
     """测试创建装备申请（成功案例）"""
-    # 创建编制：营 -> 连
+    # 创建编制：大队 -> 中队
     battalion = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1营", code="B001", level=1, parent_id=None)
+        OrganizationCreate(name="第1大队", code="B001", level=1, parent_id=None)
     )
     
     company = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1连", code="C001", level=2, parent_id=battalion.id)
+        OrganizationCreate(name="第1中队", code="C001", level=2, parent_id=battalion.id)
     )
     
     # 为营添加库存
@@ -60,25 +60,25 @@ async def test_create_pull_request_success(db_session: AsyncSession):
 @pytest.mark.asyncio
 async def test_create_pull_request_not_direct_child(db_session: AsyncSession):
     """测试跨级申请（应该失败）"""
-    # 创建三层：营 -> 连 -> 排
+    # 创建三层：大队 -> 中队 -> 小队
     battalion = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1营", code="B001", level=1, parent_id=None)
+        OrganizationCreate(name="第1大队", code="B001", level=1, parent_id=None)
     )
     
     company = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1连", code="C001", level=2, parent_id=battalion.id)
+        OrganizationCreate(name="第1中队", code="C001", level=2, parent_id=battalion.id)
     )
     
     platoon = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1排", code="P001", level=3, parent_id=company.id)
+        OrganizationCreate(name="第1小队", code="P001", level=3, parent_id=company.id)
     )
     
     equipment_id = uuid4()
     
-    # 排直接向营申请（跨级）
+    # 小队直接向大队申请（跨级）
     request_data = TransferRequestCreate(
         from_org_id=battalion.id,
         to_org_id=platoon.id,
@@ -98,12 +98,12 @@ async def test_approve_and_dispatch_transfer(db_session: AsyncSession):
     # 创建编制和库存
     battalion = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1营", code="B001", level=1, parent_id=None)
+        OrganizationCreate(name="第1大队", code="B001", level=1, parent_id=None)
     )
     
     company = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1连", code="C001", level=2, parent_id=battalion.id)
+        OrganizationCreate(name="第1中队", code="C001", level=2, parent_id=battalion.id)
     )
     
     equipment_id = uuid4()
@@ -149,12 +149,12 @@ async def test_reject_request(db_session: AsyncSession):
     """测试拒绝申请"""
     battalion = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1营", code="B001", level=1, parent_id=None)
+        OrganizationCreate(name="第1大队", code="B001", level=1, parent_id=None)
     )
     
     company = await OrganizationService.create_organization(
         db_session,
-        OrganizationCreate(name="第1连", code="C001", level=2, parent_id=battalion.id)
+        OrganizationCreate(name="第1中队", code="C001", level=2, parent_id=battalion.id)
     )
     
     equipment_id = uuid4()
